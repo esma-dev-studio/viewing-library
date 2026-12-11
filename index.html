@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>視聴作品ライブラリ</title>
+<meta name="claude:search" content="見たドラマ・アニメ・映画を、ポスター風のカードで並べて探せる個人の視聴ライブラリ。作品名・読み・出演者・ジャンル・放送局で検索し、種別・評価・年代で絞り込み、並べ替えができる。カードを押すと出演者やあらすじの詳細が開く。動画配信サービスの作品一覧やレンタル店の棚に近い見た目。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<style>
+/* VOICE everyday: a personal viewing shelf, calm but with the pull of a cinema lobby
+   IDEA the lobby poster wall of a small theatre: crimson curtain band above, posters hung in rows
+   PICTURE the poster wall itself, every work as a 2:3 key visual (real poster or a typographic one)
+   COLOUR crimson curtain #a3172c band, paper ground / night ink, 種別 colours only on posters with a legend
+   TYPE Zen Kaku Gothic New 900 for titles and scores, 500 for text
+   LAYOUT curtain band with title, figures and search; filters in one wrapping strip; poster grid; phone: 2-3 columns */
+:root{color-scheme:light dark;--bg:light-dark(#f7f3ee,#141113);--card:light-dark(#fff,#1f1a1d);--ink:light-dark(#231c1f,#f1ebe6);--mut:light-dark(#6d6266,#a99ea2);--line:light-dark(#e3dbd4,#342c30);--cur:#a3172c;--cur2:#7c0f20;--drama:#2f6fde;--anime:#e0702a;--movie:#8b4fc8;--intl:#1d9a76;--unk:#7d7d7d}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:500 16px/1.55 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+header{background:linear-gradient(180deg,var(--cur),var(--cur2));color:#fff;position:relative}
+header::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(0,0,0,.13) 0 3px,transparent 3px 34px,rgba(255,255,255,.05) 34px 37px,transparent 37px 68px);pointer-events:none}
+header .wrap{position:relative;z-index:1;padding-top:28px;padding-bottom:22px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px 32px;align-items:end}
+h1{margin:0;font-weight:900;font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em}
+.sub{margin:6px 0 0;color:#f6d9dd;font-size:15px}
+.figs{display:flex;gap:28px;flex-wrap:wrap}
+.figs div{display:grid}
+.figs b{font-weight:900;font-size:clamp(26px,3.4vw,36px);line-height:1;font-variant-numeric:tabular-nums}
+.figs span{font-size:13px;color:#f6d9dd}
+.searchrow{grid-column:1/-1;display:flex;gap:10px;flex-wrap:wrap}
+#q{flex:1 1 280px;height:48px;border-radius:10px;border:0;padding:0 16px;font-size:16px;background:#fff;color:#231c1f}
+#q:focus-visible{outline:3px solid #ffd27a;outline-offset:2px}
+#sort{height:48px;border-radius:10px;border:0;padding:0 12px;background:#fff;color:#231c1f;font-size:15px}
+.bar{border-bottom:1px solid var(--line);background:var(--card)}
+.bar .wrap{padding-top:12px;padding-bottom:12px;display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.lab{font-size:13px;color:var(--mut);width:4.5em;flex:none}
+.chip{min-height:36px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:4px 13px;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.chip:hover{border-color:var(--mut)}
+.chip:focus-visible,.card:focus-visible,.x:focus-visible{outline:3px solid var(--cur);outline-offset:2px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip small{color:var(--mut);font-size:12px}
+.chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.more{display:none}
+.bar.open .more{display:flex}
+.status{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding-top:18px;padding-bottom:6px}
+.status p{margin:0;font-size:15px}
+.status b{font-weight:900}
+.reset{border:0;background:none;color:var(--cur);text-decoration:underline;cursor:pointer;font-size:14px;min-height:36px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px 16px;padding-top:10px;padding-bottom:56px}
+.card{all:unset;cursor:pointer;display:grid;gap:7px;align-content:start}
+.post{position:relative;aspect-ratio:2/3;border-radius:6px;overflow:hidden;box-shadow:0 1px 0 rgba(0,0,0,.08),0 8px 18px -10px rgba(0,0,0,.55);background:#333;transition:transform .18s}
+.card:hover .post{transform:translateY(-3px)}
+.post img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.gen{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr auto;padding:11px 11px 10px;color:#fff;background:linear-gradient(160deg,var(--c) 0%,color-mix(in srgb,var(--c) 45%,#000) 100%)}
+.gen .big{position:absolute;right:-6%;bottom:6%;font-weight:900;font-size:150px;line-height:1;color:rgba(255,255,255,.13);pointer-events:none}
+.gen .ring{position:absolute;width:120%;aspect-ratio:1;border-radius:50%;border:2px solid rgba(255,255,255,.12);left:var(--rx);top:var(--ry)}
+.gen .k{font-size:11px;letter-spacing:.04em;opacity:.85;position:relative}
+.gen .t{position:relative;align-self:center;font-weight:900;font-size:var(--ts);line-height:1.18;text-wrap:balance;word-break:auto-phrase;text-shadow:0 1px 8px rgba(0,0,0,.25)}
+.gen .c{position:relative;font-size:11px;line-height:1.35;opacity:.9}
+.sc{position:absolute;right:6px;top:6px;z-index:2;background:rgba(20,15,18,.82);color:#fff;border-radius:6px;padding:2px 7px;font-weight:900;font-size:17px;font-variant-numeric:tabular-nums}
+.sc.top{background:#fff;color:#a3172c}
+.tag{position:absolute;left:0;bottom:0;z-index:2;height:5px;width:100%;background:var(--c)}
+.ct{font-weight:700;font-size:14px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cm{font-size:12.5px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.empty{grid-column:1/-1;padding:48px 0;text-align:center;color:var(--mut)}
+dialog{border:0;padding:0;border-radius:12px;width:min(820px,calc(100% - 24px));max-height:calc(100% - 24px);background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(10,6,8,.6)}
+.dl{display:grid;grid-template-columns:240px minmax(0,1fr);gap:0}
+.dl .post{border-radius:0;box-shadow:none;aspect-ratio:auto;min-height:360px}
+.dl .gen .t{--ts:26px}
+.dl .sc{display:none}
+.db{padding:22px 24px 24px;display:grid;gap:12px;align-content:start}
+.db h2{margin:0;font-weight:900;font-size:26px;line-height:1.15;letter-spacing:-.01em;padding-right:40px}
+.meta{font-size:14px;color:var(--mut)}
+.score{display:flex;align-items:baseline;gap:8px}
+.score b{font-weight:900;font-size:40px;line-height:1;color:var(--cur)}
+.score span{color:var(--mut);font-size:14px}
+.db h3{margin:4px 0 0;font-size:13px;color:var(--mut);font-weight:700}
+.db p{margin:0}
+.x{position:absolute;right:10px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.85);color:#231c1f;box-shadow:0 1px 4px rgba(0,0,0,.3);cursor:pointer;font-size:22px;line-height:1}
+.db a{color:var(--cur)}
+.note{border-left:3px solid var(--line);padding-left:10px;font-size:14px}
+.legend{font-size:12.5px;color:var(--mut)}
+footer{border-top:1px solid var(--line);padding:18px 0 28px;font-size:13px;color:var(--mut)}
+@media(max-width:600px){
+header .wrap{grid-template-columns:minmax(0,1fr)}
+.figs{gap:18px}
+.lab{width:auto;flex:none}
+.bar .row{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:calc(-1 * max(4vw,16px));padding-right:16px}
+.bar .row::-webkit-scrollbar{display:none}
+.bar .chip{flex:none;min-height:40px}
+.bar .wrap{gap:6px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:16px 10px}
+.gen .big{font-size:96px}
+.ct{font-size:13px}
+.dl{grid-template-columns:minmax(0,1fr)}
+.dl .post{min-height:0;aspect-ratio:3/2}
+}
+@media(prefers-reduced-motion:reduce){.post{transition:none}.card:hover .post{transform:none}}
+</style>
+</head>
+<body>
+<header>
+ <div class="wrap">
+  <div>
+   <h1>視聴作品ライブラリ</h1>
+   <p class="sub">見た作品を、出演者・ジャンル・評価から探す</p>
+  </div>
+  <div class="figs" id="figs"></div>
+  <div class="searchrow">
+   <input id="q" type="search" placeholder="作品名・読み・出演者・ジャンル・局で検索（例：新垣結衣、医療、日曜劇場）" aria-label="検索" autocomplete="off">
+   <select id="sort" aria-label="並べ替え">
+    <option value="score">評価が高い順</option>
+    <option value="new">放送が新しい順</option>
+    <option value="old">放送が古い順</option>
+    <option value="kana">五十音順</option>
+    <option value="no">登録順</option>
+   </select>
+  </div>
+ </div>
+</header>
+<div class="bar" id="bar">
+ <div class="wrap">
+  <div class="row" id="rType"><span class="lab">種別</span></div>
+  <div class="row" id="rScore"><span class="lab">評価</span></div>
+  <div class="row" id="rGenre"><span class="lab">ジャンル</span></div>
+  <div class="row more" id="rGenre2"><span class="lab">ほかのジャンル</span></div>
+  <div class="row more" id="rYear"><span class="lab">年代</span></div>
+  <div class="row more" id="rCast"><span class="lab">よく出る出演者</span></div>
+  <div class="row"><button class="chip" id="moreBtn" aria-expanded="false">ほかのジャンル・年代・出演者でも絞る</button></div>
+ </div>
+</div>
+<main class="wrap">
+ <div class="status"><p id="count"></p><span id="active" class="row"></span><button class="reset" id="reset" hidden>条件をすべて外す</button></div>
+ <div class="grid" id="grid"></div>
+</main>
+<footer><div class="wrap">ポスター画像は TMDB（The Movie Database）のものです。画像がない作品は、種別の色で作った表紙を表示しています（色＝種別）。データの元：視聴作品_評価ログ（Excel）。出演者・放送年などは公開情報から調べたもので、誤りがある場合があります。</div></footer>
+<dialog id="dlg"></dialog>
+<script src="data.js"></script>
+<script>
+{
+const W = (window.WORKS || []);
+const TYPES = [["ドラマ","--drama"],["アニメ","--anime"],["映画","--movie"],["海外ドラマ","--intl"],["未確認","--unk"]];
+const tcol = t => "var(" + ((TYPES.find(x => x[0] === t) || TYPES[4])[1]) + ")";
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt = n => (n === null || n === undefined || n === "") ? "-" : (Number.isInteger(n) ? String(n) : n.toFixed(1));
+const norm = s => String(s ?? "").normalize("NFKC").toLowerCase().replace(/[ァ-ヶ]/g, c => String.fromCharCode(c.charCodeAt(0) - 0x60)).replace(/[\s・･･\-‐―〜~／/、。,.!！?？「」『』【】（）()]/g, "");
+W.forEach(w => {
+  w.cast = w.cast || []; w.genres = w.genres || [];
+  w._s = norm([w.title, w.kana, w.type, w.network, w.season, w.staff, w.synopsis, w.note, w.cast.join(" "), w.genres.join(" "), w.year].join(" "));
+});
+const S = {q:"", types:new Set(), genres:new Set(), score:"all", decade:"all", person:"", sort:"score"};
+try { const v = localStorage.getItem("vlib-sort"); if (v) S.sort = v; } catch (e) {}
+const $ = id => document.getElementById(id);
+$("sort").value = S.sort;
+
+const avg = a => a.length ? a.reduce((x, w) => x + w.score, 0) / a.length : 0;
+$("figs").innerHTML = [[W.length, "作品"], [avg(W).toFixed(2), "平均評価"], [W.filter(w => w.score >= 10).length, "10点の作品"]].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join("");
+
+const SCORES = [["all","すべて"],["10","10点"],["9.5","9.5以上"],["9","9以上"],["8","8以上"],["low","7以下"]];
+const decadeOf = y => y ? (y < 2000 ? "1990年代以前" : Math.floor(y / 10) * 10 + "年代") : "不明";
+const cnt = (arr) => { const m = new Map(); arr.forEach(k => m.set(k, (m.get(k) || 0) + 1)); return m; };
+const genreCount = cnt(W.flatMap(w => w.genres));
+const decCount = cnt(W.map(w => decadeOf(w.year)));
+const castCount = cnt(W.flatMap(w => w.cast));
+const chip = (kind, val, label, extra = "") => `<button class="chip" data-k="${kind}" data-v="${esc(val)}" aria-pressed="false">${extra}${esc(label)}</button>`;
+$("rType").insertAdjacentHTML("beforeend", TYPES.filter(t => W.some(w => w.type === t[0])).map(t => chip("type", t[0], t[0], `<i style="background:var(${t[1]})"></i>`)).join(""));
+$("rScore").insertAdjacentHTML("beforeend", SCORES.map(s => chip("score", s[0], s[1])).join(""));
+const gChip = ([g, n]) => chip("genre", g, g).replace("</button>", ` <small>${n}</small></button>`);
+const gSorted = [...genreCount].sort((a, b) => b[1] - a[1]);
+$("rGenre").insertAdjacentHTML("beforeend", gSorted.filter(x => x[1] >= 10).map(gChip).join(""));
+$("rGenre2").insertAdjacentHTML("beforeend", gSorted.filter(x => x[1] < 10).map(gChip).join(""));
+$("rYear").insertAdjacentHTML("beforeend", [...decCount].sort((a, b) => a[0].localeCompare(b[0])).map(([d, n]) => chip("decade", d, d).replace("</button>", ` <small>${n}</small></button>`)).join(""));
+$("rCast").insertAdjacentHTML("beforeend", [...castCount].filter(x => x[1] >= 2).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "ja")).map(([p, n]) => chip("person", p, p).replace("</button>", ` <small>${n}</small></button>`)).join(""));
+
+function match(w) {
+  if (S.types.size && !S.types.has(w.type)) return false;
+  for (const g of S.genres) if (!w.genres.includes(g)) return false;
+  if (S.person && !w.cast.includes(S.person)) return false;
+  if (S.decade !== "all" && decadeOf(w.year) !== S.decade) return false;
+  if (S.score === "low" ? w.score > 7 : S.score !== "all" && w.score < Number(S.score)) return false;
+  if (S.q) { const terms = S.q.split(/\s+/).map(norm).filter(Boolean); if (!terms.every(t => w._s.includes(t))) return false; }
+  return true;
+}
+const sorters = {
+  score: (a, b) => b.score - a.score || (b.year || 0) - (a.year || 0) || a.no - b.no,
+  new: (a, b) => (b.year || 0) - (a.year || 0) || b.score - a.score,
+  old: (a, b) => (a.year || 9999) - (b.year || 9999) || b.score - a.score,
+  kana: (a, b) => norm(a.kana || a.title).localeCompare(norm(b.kana || b.title), "ja"),
+  no: (a, b) => a.no - b.no
+};
+function poster(w, big) {
+  const t = String(w.title);
+  const len = [...t].length;
+  const ts = big ? 26 : (len <= 6 ? 26 : len <= 10 ? 21 : len <= 16 ? 17 : 14);
+  const h = [...t].reduce((x, c) => (x * 31 + c.charCodeAt(0)) % 997, 7);
+  const first = [...t.replace(/^[【「『（(\s]+/, "")][0] || "";
+  const cast = w.cast.slice(0, 3).join("　");
+  const src = w.poster || w.poster_url;
+  const img = src ? `<img src="${esc(src)}" alt="${esc(t)} のポスター" loading="lazy" referrerpolicy="no-referrer">` : "";
+  return `<div class="post" style="--c:${tcol(w.type)}"><div class="gen" style="--ts:${ts}px;--rx:${(h % 60) - 40}%;--ry:${(h % 50) - 45}%"><span class="ring"></span><span class="big">${esc(first)}</span><span class="k">${esc(w.type)}${w.year ? " ・ " + esc(w.year) : ""}</span><span class="t">${esc(t)}</span><span class="c">${esc(cast)}</span></div>${img}<span class="sc${w.score >= 10 ? " top" : ""}">${fmt(w.score)}</span><span class="tag"></span></div>`;
+}
+function render() {
+  const list = W.filter(match).sort(sorters[S.sort] || sorters.score);
+  $("grid").innerHTML = list.length ? list.map(w => `<button class="card" data-no="${w.no}">${poster(w)}<span class="ct">${esc(w.title)}</span><span class="cm">${esc([w.year, w.cast.slice(0, 2).join("・")].filter(Boolean).join("　"))}</span></button>`).join("") : `<p class="empty">条件に合う作品はありません。条件を減らしてみてください。</p>`;
+  $("count").innerHTML = `<b>${list.length}</b> 作品${list.length ? `　平均 <b>${avg(list).toFixed(2)}</b>` : ""}`;
+  document.querySelectorAll(".bar .chip[data-k]").forEach(b => {
+    const k = b.dataset.k, v = b.dataset.v;
+    const on = k === "type" ? S.types.has(v) : k === "genre" ? S.genres.has(v) : k === "score" ? S.score === v : k === "decade" ? S.decade === v : S.person === v;
+    b.setAttribute("aria-pressed", on);
+  });
+  const act = [];
+  if (S.person) act.push(["person", S.person, "出演：" + S.person]);
+  if (S.decade !== "all") act.push(["decade", S.decade, S.decade]);
+  $("active").innerHTML = act.map(([k, v, l]) => `<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="true">${esc(l)} ×</button>`).join("");
+  $("reset").hidden = !(S.q || S.types.size || S.genres.size || S.person || S.decade !== "all" || S.score !== "all");
+}
+function toggle(k, v) {
+  if (k === "type") S.types.has(v) ? S.types.delete(v) : S.types.add(v);
+  else if (k === "genre") S.genres.has(v) ? S.genres.delete(v) : S.genres.add(v);
+  else if (k === "score") S.score = S.score === v ? "all" : v;
+  else if (k === "decade") S.decade = S.decade === v ? "all" : v;
+  else if (k === "person") S.person = S.person === v ? "" : v;
+  render();
+}
+function open(no) {
+  const w = W.find(x => x.no === no); if (!w) return;
+  const d = $("dlg");
+  const link = (k, v) => `<button class="chip" data-k="${k}" data-v="${esc(v)}" aria-pressed="false">${esc(v)}</button>`;
+  d.innerHTML = `<div class="dl">${poster(w, true)}<div class="db">
+   <h2>${esc(w.title)}</h2>
+   <div class="meta">${esc([w.type, w.season || w.year, w.network, w.episodes ? w.episodes + "話" : ""].filter(Boolean).join("　"))}</div>
+   <div class="score"><b>${fmt(w.score)}</b><span>/ 10　自分の評価</span></div>
+   ${w.synopsis ? `<p>${esc(w.synopsis)}</p>` : ""}
+   ${w.cast.length ? `<h3>出演（押すとこの人の作品で絞り込み）</h3><div class="row">${w.cast.map(p => link("person", p) .replace("</button>", castCount.get(p) > 1 ? ` <small>${castCount.get(p)}</small></button>` : "</button>")).join("")}</div>` : ""}
+   ${w.genres.length ? `<h3>ジャンル</h3><div class="row">${w.genres.map(g => link("genre", g)).join("")}</div>` : ""}
+   ${w.staff ? `<h3>原作・脚本など</h3><p>${esc(w.staff)}</p>` : ""}
+   ${w.note ? `<h3>メモ</h3><p class="note">${esc(w.note)}</p>` : ""}
+   ${w.check ? `<p class="legend">調べたときのメモ：${esc(w.check)}</p>` : ""}
+   ${w.official_url && /^https?:\/\//.test(w.official_url) ? `<p><a href="${esc(w.official_url)}" target="_blank" rel="noopener">公式サイトを開く</a></p>` : ""}
+  </div></div><button class="x" aria-label="閉じる">×</button>`;
+  d.showModal();
+}
+document.addEventListener("error", e => { if (e.target.tagName === "IMG" && e.target.closest(".post")) e.target.remove(); }, true);
+document.addEventListener("click", e => {
+  const c = e.target.closest(".chip[data-k]");
+  if (c) {
+    const inDlg = c.closest("dialog");
+    if (!inDlg) { toggle(c.dataset.k, c.dataset.v); return; }
+    inDlg.close();
+    if (c.dataset.k === "person") S.person = c.dataset.v; else S.genres.add(c.dataset.v);
+    render();
+    window.scrollTo({top: $("bar").offsetTop, behavior: "smooth"});
+    return;
+  }
+  const card = e.target.closest(".card");
+  if (card) { open(Number(card.dataset.no)); return; }
+  if (e.target.closest(".x") || e.target === $("dlg")) $("dlg").close();
+});
+let tm;
+$("q").addEventListener("input", e => { clearTimeout(tm); tm = setTimeout(() => { S.q = e.target.value.trim(); render(); }, 120); });
+$("sort").addEventListener("change", e => { S.sort = e.target.value; try { localStorage.setItem("vlib-sort", S.sort); } catch (er) {} render(); });
+$("reset").addEventListener("click", () => { S.q = ""; $("q").value = ""; S.types.clear(); S.genres.clear(); S.person = ""; S.decade = "all"; S.score = "all"; render(); });
+$("moreBtn").addEventListener("click", e => { const o = $("bar").classList.toggle("open"); e.currentTarget.setAttribute("aria-expanded", o); e.currentTarget.textContent = o ? "しまう" : "ほかのジャンル・年代・出演者でも絞る"; });
+render();
+}
+</script>
+</body>
