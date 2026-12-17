@@ -3972,8 +3972,8 @@ window.WORKS = [
 "no": 139,
 "type": "ドラマ",
 "title": "推しの王子様",
-"score": 8.5,
-"note": "意外と感動できるところが良かった。作品名は入力「牛のおじ様」から推定（要確認）。",
+"score": 8,
+"note": "後から8.0点に更新 / 再評価：8.5→8。ストーリーとしては結構泣けるものだったので良かった。意外と感動できるところも良かった。作品名は 2026-12-17 の入力で確認。",
 "kana": "おしのおうじさま",
 "year": 2021,
 "season": "2021年7月期",
@@ -4090,8 +4090,8 @@ window.WORKS = [
 "no": 143,
 "type": "ドラマ",
 "title": "ハイド＆シーク 0秒前の彼女",
-"score": 9.5,
-"note": null,
+"score": 9,
+"note": "後から9.0点に更新 / 再評価：9.5→9",
 "kana": "はいどあんどしーく ぜろびょうまえのかのじょ",
 "year": 2026,
 "season": "2026年10月期",
@@ -4148,7 +4148,7 @@ window.WORKS = [
 "type": "ドラマ",
 "title": "あの子の子ども",
 "score": 9.5,
-"note": null,
+"note": "かなり泣けた。",
 "kana": "あのこのこども",
 "year": 2024,
 "season": "2024年7月期（6月25日開始）",
@@ -4232,5 +4232,122 @@ window.WORKS = [
 "official_url": "https://www.tbs.co.jp/dragonzakura/",
 "poster_url": "https://image.tmdb.org/t/p/w342/6sKHoHRpO0nzYdyfBOQMx75EDBx.jpg",
 "check": null
+},
+{
+"no": 148,
+"type": "ドラマ",
+"title": "恋なんて、本気でやってどうするの?",
+"score": 7,
+"note": null,
+"kana": "こいなんて、ほんきでやってどうするの",
+"year": 2022,
+"season": "2022年4月期",
+"network": "カンテレ・フジテレビ系 月10",
+"genres": [
+"恋愛",
+"ラブコメ"
+],
+"cast": [
+"広瀬アリス",
+"松村北斗",
+"西野七瀬",
+"藤木直人",
+"飯豊まりえ",
+"岡山天音"
+],
+"staff": "原作: 不明（確認できず） ／ 脚本: 浅野妙子",
+"episodes": 10,
+"synopsis": "恋は人生のムダと言い切るデザイナーが、恋に軽い年下の料理人と出会う。本気になれない大人たち6人の恋を描く群像劇。",
+"official_url": null,
+"poster_url": "https://image.tmdb.org/t/p/w342/phHkiXlVqH4PK9ytG88KMA02IhE.jpg",
+"check": "原作の有無（オリジナル脚本と思われるが未確認）と公式サイトURLは未確認。放送枠（月曜22時）・全10話は allcinema/ザテレビジョンで確認。"
+},
+{
+"no": 149,
+"type": "ドラマ",
+"title": "モトカレマニア",
+"score": 6.5,
+"note": "入力：「元彼マニア」",
+"kana": "もとかれまにあ",
+"year": 2019,
+"season": "2019年10月期",
+"network": "フジテレビ 木曜劇場",
+"genres": [
+"恋愛",
+"ラブコメ"
+],
+"cast": [
+"新木優子",
+"高良健吾",
+"浜野謙太",
+"田中みな実",
+"よしこ",
+"山口紗弥加"
+],
+"staff": "原作: 瀧波ユカリ『モトカレマニア』 ／ 脚本: 坪田文",
+"episodes": 9,
+"synopsis": "元彼を忘れられず妄想に逃げ込むアラサー女子が、現実の恋と向き合っていく。痛いけれど愛らしい、こじらせ女子の再出発。",
+"official_url": null,
+"poster_url": "https://image.tmdb.org/t/p/w342/m07ZO3MUMMcW6gmwyoFGxUcvVgp.jpg",
+"check": "全9話は最終回が第9話と表記されることからの判断（公式のフジテレビ側ページは取得不可）。公式サイトURLは未確認。山口紗弥加の出演は報道で確認。"
+},
+{
+"no": 150,
+"type": "ドラマ",
+"title": "ポリティカルパン",
+"score": 9.5,
+"note": null,
+"kana": "ぽりてぃかるぱん",
+"year": 2026,
+"season": "2026年10月期",
+"network": "フジテレビ系 水曜22時",
+"genres": [
+"サスペンス",
+"犯罪・詐欺",
+"コメディ"
+],
+"cast": [
+"石原さとみ",
+"高橋一生",
+"河合優実",
+"寛一郎",
+"渡部篤郎",
+"草刈正雄"
+],
+"staff": "原作: なし（完全オリジナル） ／ 脚本: 野木亜紀子",
+"episodes": 10,
+"synopsis": "政界の裏金を狙う女怪盗が、選挙に仲間を立てて権力の中枢へ潜り込む。政治と怪盗を掛け合わせた痛快エンタメ。",
+"official_url": "https://www.fujitv.co.jp/politicalupin/",
+"poster_url": "https://image.tmdb.org/t/p/w342/hZtrOm4lgEcGtzidBThjhVxoaTx.jpg",
+"check": "公式サイトURLは第三者記事に記載のもので、フジテレビのページ自体は取得できず未確認。全10話・最終回12月16日は第三者記事による。"
+},
+{
+"no": 151,
+"type": "ドラマ",
+"title": "kiDnap GAME",
+"score": 8,
+"note": "入力：「キッドナップゲーム」",
+"kana": "きっどなっぷげーむ",
+"year": 2026,
+"season": "2026年10月期",
+"network": "フジテレビ系 火曜21時",
+"genres": [
+"サスペンス",
+"アクション"
+],
+"cast": [
+"坂口健太郎",
+"イ・ジュンギ",
+"アリス・クー",
+"スタンリー・ヤウ",
+"キャリー・ウォン",
+"ジョエル・トーレ"
+],
+"staff": "原作: なし（オリジナルと思われる） ／ 脚本: 不明（確認できず）／ 演出: 加藤裕将",
+"episodes": 11,
+"synopsis": "アジア7都市で同時に誘拐事件が起き、救われるのは一人だけという命がけのゲームが始まる。刑事は妻を救おうともがく。",
+"official_url": "https://www.fujitv.co.jp/kidnap-game/",
+"poster_url": "https://image.tmdb.org/t/p/w342/uSifXmD3as8MOqCkcBBxQZntPQr.jpg",
+"check": "脚本家が確認できず（要確認）。話数11は第11話『最後の真実』まで放送済みであることからの暫定値で、最終回かは未確認。共同制作はMakerVille（香港）・Sim Story（韓国）。公式URLはザテレビジョン掲載。"
 }
 ];
